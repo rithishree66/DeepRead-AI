@@ -1,0 +1,110 @@
+
+/* General Body and Layout */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    color: #007bff;
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* --- Form and Upload Area --- */
+#uploadForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center; /* Centers the button and upload area */
+}
+
+.upload-area {
+    width: 100%;
+    box-sizing: border-box; /* Prevents padding from breaking width */
+    border: 2px dashed #0c0c0c;
+    background-color: #f8fbff;
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block; /* Ensures it behaves as a container */
+}
+
+.upload-area:hover, .upload-area.highlight {
+    background-color: #eef6ff;
+    border-color: #0056b3;
+}
+
+/* Hide the actual file input but keep it functional */
+#fileInput {
+    margin-top: 15px;
+}
+
+/* --- Buttons --- */
+.button-group {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.button {
+    background-color: #0b0c0c;
+    color: white;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+}
+
+.button:hover {
+    background-color: #0d0d0d;
+}
+
+/* --- Results Area --- */
+.result-area {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+h2 {
+    font-size: 1.5rem;
+    color: #444;
+    margin-bottom: 15px;
+}
+
+#output {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    min-height: 100px;
+}
+
+#loading {
+    display: none;
+    text-align: center;
+    color: #0a0b0b;
+    font-weight: bold;
+    margin: 10px 0;
+}

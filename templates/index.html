@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepRead AI: Handwritten Notes Processor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>✍️ DeepRead AI: Convert & Enrich Your Handwritten Notes</h1>
+        
+        <form id="uploadForm">
+            <label for="fileInput" class="upload-area">
+                <p style="font-size: 20px; margin: 0;">Click here or drag & drop your handwritten image (JPG/PNG)</p>
+                <p style="margin-top: 5px; color: #555;">(Ensure handwriting is clear for best results)</p>
+                <input type="file" id="fileInput" name="file" accept="image/jpeg, image/png">
+            </label>
+            <div class="button-group">
+                <button type="submit" class="button">Analyze & Enrich Notes</button>
+            </div>
+        </form>
+
+        <div id="loading">
+            <p>Processing notes with AI... This may take a moment.</p>
+        </div>
+
+        <div class="result-area">
+            <h2> AI-Generated Study Guide</h2>
+            <div id="output">Upload an image of your handwritten notes to receive a transcribed, corrected, and detailed study guide powered by AI.</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const uploadArea = document.querySelector('.upload-area');
+            const fileInput = document.getElementById('fileInput');
+            const uploadForm = document.getElementById('uploadForm');
+            const loadingDiv = document.getElementById('loading');
+            const outputDiv = document.getElementById('output');
+
+            // --- 1. DRAG AND DROP HANDLERS ---
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, highlight, false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() { uploadArea.classList.add('highlight'); }
+            function unhighlight() { uploadArea.classList.remove('highlight'); }
+
+            uploadArea.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                let dt = e.dataTransfer;
+                fileInput.files = dt.files; 
+                outputDiv.innerHTML = `<p>File Ready: <strong>${dt.files[0].name}</strong>. Click 'Analyze & Enrich' to process.</p>`;
+            }
+            
+            // --- 2. FORM SUBMISSION HANDLER ---
+            uploadForm.addEventListener('submit', async function(event) {
+                event.preventDefault();
+
+                if (fileInput.files.length === 0) {
+                    outputDiv.innerText = "Please select or drag an image file to proceed.";
+                    return;
+                }
+
+                const formData = new FormData(uploadForm);
+                
+                // Start loading state
+                outputDiv.innerText = "Processing...";
+                loadingDiv.style.display = 'block';
+
+                try {
+                    // Send the image to the Flask backend's /upload route
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    // Handle the response
+                    if (response.ok && data.success) {
+                        // Success: Display the Markdown result
+                        outputDiv.innerHTML = data.result.replace(/\n/g, '<br>');
+                    } else {
+                        // Failure: Display the error message from the backend
+                        outputDiv.innerText = `Processing Error: ${data.error || 'Unknown server error occurred.'}`;
+                    }
+
+                } catch (error) {
+                    outputDiv.innerText = `Network Error: Could not connect to the server (Is the Flask server running?).`;
+                } finally {
+                    // Stop loading state
+                    loadingDiv.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
